@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brainrot Trading Hub</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f5f5f5; margin:0; }
+header { background:#111; color:#fff; padding:20px; text-align:center; }
+.container { max-width: 600px; margin: 20px auto; background:#fff; padding:20px; border-radius:12px; }
+.item-card { display:flex; align-items:center; padding:10px; border:1px solid #ddd; margin-bottom:10px; border-radius:10px; }
+.item-card img { width:60px; height:60px; margin-right:10px; }
+.item-card button { margin-left:auto; padding:5px 10px; border:none; border-radius:8px; background:#111; color:#fff; cursor:pointer; }
+input, button { margin:5px 0; padding:8px; width:100%; border-radius:8px; border:1px solid #ccc; }
+button { background:#111; color:#fff; cursor:pointer; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<header>
+<h1>Brainrot Trading Hub</h1>
+<p>Post and trade your Brainrots (Demo)</p>
+</header>
+<div class="container">
+<h2>Register / Login</h2>
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="register()">Register</button>
+<button onclick="login()">Login</button>
+<hr>
+<h2>Post a Brainrot</h2>
+<input type="text" id="itemName" placeholder="Brainrot Name">
+<input type="text" id="itemValue" placeholder="Value or trade info">
+<button onclick="postItem()">Post Item</button>
+<hr>
+<h2>Available Brainrots</h2>
+<div id="itemsList"></div>
+</div>
+<script>
+// Firebase config for your project
+const firebaseConfig = {
+  apiKey: "AIzaSyCKCB0HJ0WRYJSS5jENbUWFUWMhF1Pyi6Y",
+  authDomain: "stealabrainrotnepal.firebaseapp.com",
+  databaseURL: "https://stealabrainrotnepal-default-rtdb.firebaseio.com",
+  projectId: "stealabrainrotnepal",
+  storageBucket: "stealabrainrotnepal.firebasestorage.app",
+  messagingSenderId: "502371890534",
+  appId: "1:502371890534:web:d11ba6282435d02ffa04a7"
+};// Initialize Firebase (compat) firebase.initializeApp(firebaseConfig); const auth = firebase.auth(); const db = firebase.database();
+
+function register(){ const  = document.getElementById('email').value; const password = document.getElementById('password').value; auth.createUserWithEmailAndPassword(email,password) .then(()=>alert('Registered successfully!')) .catch(e=>alert(e.message)); }
+
+function login(){ const email = document.getElementById('email').value; const password = document.getElementById('password').value; auth.signInWithEmailAndPassword(email,password) .then(()=>alert('Logged in successfully!')) .catch(e=>alert(e.message)); }
+
+function postItem(){ const name = document.getElementById('itemName').value; const value = document.getElementById('itemValue').value; const user = auth.currentUser; if(!user){ alert('Please login first!'); return; } const newItemKey = db.ref('items').push().key; db.ref('items/'+newItemKey).set({name, value, user: user.email}); document.getElementById('itemName').value=''; document.getElementById('itemValue').value=''; }
+
+// Load items in real-time const itemsList = document.getElementById('itemsList'); db.ref('items').on('value', snapshot=>{ itemsList.innerHTML=''; snapshot.forEach(child=>{ const data = child.val(); const div = document.createElement('div'); div.className='item-card'; div.innerHTML=<strong>${data.name}</strong> - ${data.value} <br><small>Posted by: ${data.user}</small>; itemsList.appendChild(div); }); }); </script>
+
+</body>
+</html>
